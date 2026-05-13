@@ -1,0 +1,70 @@
+# Internal AI / Workflow Docs
+CLAUDE.md
+.claude/
+HOW_IT_WORKS.txt
+PROJECT_STATUS.md
+COST_LOG.md
+docs/JOURNEY_LOG.md
+docs/INTERVIEW_GUIDE.md
+docs/DEBATE_LOG_phase_*.md
+sign-offs/
+
+# Credentials
+.env
+.env.dev
+.env.staging
+.env.prod
+*.env
+credentials/
+*.key
+*.pem
+kaggle.json
+
+# Data
+data/
+*.parquet
+*.csv
+*.xlsx
+*.json.gz
+raw/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# dbt
+.dbt/
+dbt_packages/
+target/
+
+# Databricks
+.databricks/
+
+# Airflow
+airflow/logs/
+airflow.cfg
+airflow.db
+standalone_admin_password.txt
+
+# Logs
+logs/
+*.log
+
+# Spark / Delta Lake
+spark-warehouse/
+derby.log
+metastore_db/
+checkpoint/
+_delta_log/
+
+# IDE / OS
+.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+.ipynb_checkpoints/
+*.ipynb

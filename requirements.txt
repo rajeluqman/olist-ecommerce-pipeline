@@ -1,0 +1,35 @@
+# Core
+pyspark==3.5.0
+pandas==2.1.0
+python-dotenv==1.0.0
+delta-spark==3.0.0
+
+# Quality
+great-expectations==0.18.0
+
+# Airflow
+apache-airflow==2.8.0
+apache-airflow-providers-slack==8.0.0
+apache-airflow-providers-microsoft-azure==8.0.0
+apache-airflow-providers-databricks==6.0.0
+apache-airflow-providers-snowflake==5.0.0
+
+# Snowflake
+snowflake-connector-python==3.6.0
+snowflake-sqlalchemy==1.5.0
+
+# dbt
+dbt-core==1.7.0
+dbt-snowflake==1.7.0
+
+# Azure storage
+azure-storage-file-datalake==12.14.0
+azure-identity==1.15.0
+
+# Testing
+pytest==7.4.0
+pytest-cov==4.1.0
+
+# Utils
+PyYAML==6.0.1
+kaggle==1.6.14
