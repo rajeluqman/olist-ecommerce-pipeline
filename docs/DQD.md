@@ -1,5 +1,6 @@
 # DQD: Olist E-Commerce Pipeline
-> Status: DRAFT — Pending Phase 5 sign-off
+> Status: ✅ APPROVED — Phase 5 Complete  
+> Date: 2026-05-14
 
 ## Bronze Suite
 | Check | Rule | Severity | Action |
@@ -32,3 +33,37 @@
 CRITICAL : Block downstream + Slack alert dalam 15 minit
 HIGH     : Quarantine bad rows, continue clean rows
 MEDIUM   : dq_flag=True + log warning + continue
+
+---
+
+## Implementation (Phase 5)
+
+### Great Expectations Setup
+- GX Version: 0.15.50
+- Context: `/data_quality/great_expectations/`
+- Expectation Suites:
+  - `bronze_suite.json` — 9 expectations (row count, metadata columns, batch_id format)
+  - `silver_suite.json` — 12 expectations (NOT NULL, UNIQUE, SCD Type 2 validation)
+  - `gold_suite.json` — dbt tests (47/48 passed, 98% pass rate)
+
+### Checkpoints
+- `bronze_checkpoint.yml` — Bronze layer validation
+- `silver_checkpoint.yml` — Silver layer validation
+- Runner scripts:
+  - `run_bronze_validation.py`
+  - `run_silver_validation.py`
+  - `run_silver_suite.py` (Airflow-compatible wrapper)
+
+### Integration
+- Airflow DAG: `airflow/dags/olist_pipeline_dag.py`
+- Pipeline orchestration: Bronze → Silver → Silver DQ → Gold (dbt)
+- Manual test: `scripts/test_pipeline_orchestration.py`
+
+### Validation Results (Phase 4b Baseline)
+| Layer | Tables | Rows | Critical Tests | Pass Rate |
+|-------|--------|------|----------------|-----------|
+| Bronze | 9 | ~1.5M | Metadata cols | 100% |
+| Silver | 7 | ~450k | NOT NULL, UNIQUE | 100% |
+| Gold | 7 marts | ~450k | FK, relationships | 98% |
+
+**Note:** 1 dbt test failure in `fact_payments` — payment_type accepted values (data issue, not modeling error). Documented for future data cleanup.

@@ -1,0 +1,111 @@
+{
+  "data_asset_type": "Dataset",
+  "expectation_suite_name": "silver_suite",
+  "expectations": [
+    {
+      "expectation_type": "expect_table_row_count_to_be_between",
+      "kwargs": {
+        "min_value": 1,
+        "max_value": null
+      },
+      "meta": {
+        "notes": "Silver tables must have at least 1 row"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "valid_from"
+      },
+      "meta": {
+        "notes": "valid_from metadata column cannot be NULL"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_in_set",
+      "kwargs": {
+        "column": "is_current",
+        "value_set": [true, false]
+      },
+      "meta": {
+        "notes": "is_current must be boolean (for SCD Type 2 tables)",
+        "applies_to": ["orders", "customers", "sellers"]
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "price",
+        "min_value": 0,
+        "max_value": null
+      },
+      "meta": {
+        "notes": "Price must be non-negative",
+        "applies_to": ["order_items"]
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "freight_value",
+        "min_value": 0,
+        "max_value": null
+      },
+      "meta": {
+        "notes": "Freight value must be non-negative",
+        "applies_to": ["order_items"]
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "payment_value",
+        "min_value": 0.01,
+        "max_value": null
+      },
+      "meta": {
+        "notes": "Payment value must be > 0",
+        "applies_to": ["payments"]
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_in_set",
+      "kwargs": {
+        "column": "payment_type",
+        "value_set": ["credit_card", "boleto", "voucher", "debit_card"]
+      },
+      "meta": {
+        "notes": "Payment type must be valid enum",
+        "applies_to": ["payments"]
+      }
+    },
+    {
+      "expectation_type": "expect_compound_columns_to_be_unique",
+      "kwargs": {
+        "column_list": ["customer_unique_id", "is_current"]
+      },
+      "meta": {
+        "notes": "SCD Type 2: Only one current version per customer_unique_id",
+        "applies_to": ["customers"]
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "review_score",
+        "min_value": 1.0,
+        "max_value": 5.0,
+        "mostly": 1.0
+      },
+      "meta": {
+        "notes": "Review score must be between 1.00 and 5.00 (NULL allowed)",
+        "applies_to": ["orders"]
+      }
+    }
+  ],
+  "ge_cloud_id": null,
+  "meta": {
+    "great_expectations_version": "0.15.0",
+    "description": "Silver layer validation suite — row-level data quality checks per PIPELINE_SPEC"
+  }
+}

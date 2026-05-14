@@ -1,0 +1,148 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: "Customer dimension — SCD Type 2. Grain: 1 row = 1 customer version"
+    columns:
+      - name: customer_key
+        description: "Surrogate primary key"
+        tests:
+          - unique
+          - not_null
+      - name: customer_unique_id
+        description: "Business key (can have multiple versions due to SCD2)"
+        tests:
+          - not_null
+      - name: customer_zip_code_prefix
+        description: "Tracked attribute for SCD Type 2"
+        tests:
+          - not_null
+
+  - name: dim_sellers
+    description: "Seller dimension — SCD Type 2. Grain: 1 row = 1 seller version"
+    columns:
+      - name: seller_key
+        description: "Surrogate primary key"
+        tests:
+          - unique
+          - not_null
+      - name: seller_id
+        description: "Business key"
+        tests:
+          - not_null
+
+  - name: dim_products
+    description: "Product dimension — SCD Type 1. Grain: 1 row = 1 product"
+    columns:
+      - name: product_key
+        description: "Surrogate primary key"
+        tests:
+          - unique
+          - not_null
+      - name: product_id
+        description: "Business key"
+        tests:
+          - unique
+          - not_null
+      - name: product_category_name_english
+        description: "English category name"
+        tests:
+          - not_null
+
+  - name: dim_date
+    description: "Date dimension — Static. Grain: 1 row = 1 calendar date"
+    columns:
+      - name: date_key
+        description: "Primary key (YYYYMMDD format)"
+        tests:
+          - unique
+          - not_null
+      - name: date_actual
+        description: "Actual date value"
+        tests:
+          - unique
+          - not_null
+
+  - name: fact_orders
+    description: "Order fact table. Grain: 1 row = 1 order"
+    columns:
+      - name: order_id
+        description: "Primary key"
+        tests:
+          - unique
+          - not_null
+      - name: customer_key
+        description: "Foreign key to dim_customers"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_key
+      - name: order_date_key
+        description: "Foreign key to dim_date"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: order_status
+        description: "Order status"
+        tests:
+          - accepted_values:
+              values: ['delivered', 'shipped', 'processing', 'canceled', 'invoiced', 'unavailable', 'approved', 'created']
+
+  - name: fact_order_items
+    description: "Order items fact table. Grain: 1 row = 1 line item"
+    columns:
+      - name: order_id
+        description: "Composite PK part 1"
+        tests:
+          - not_null
+      - name: order_item_id
+        description: "Composite PK part 2"
+        tests:
+          - not_null
+      - name: product_key
+        description: "Foreign key to dim_products"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_products')
+              field: product_key
+      - name: seller_key
+        description: "Foreign key to dim_sellers"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_sellers')
+              field: seller_key
+      - name: price
+        description: "Item price"
+        tests:
+          - not_null
+      - name: gmv
+        description: "Gross merchandise value (price + freight)"
+        tests:
+          - not_null
+
+  - name: fact_payments
+    description: "Payments fact table. Grain: 1 row = 1 payment installment"
+    columns:
+      - name: order_id
+        description: "Composite PK part 1"
+        tests:
+          - not_null
+      - name: payment_sequential
+        description: "Composite PK part 2"
+        tests:
+          - not_null
+      - name: payment_type
+        description: "Payment method"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['credit_card', 'boleto', 'voucher', 'debit_card']
+      - name: payment_value
+        description: "Payment amount"
+        tests:
+          - not_null

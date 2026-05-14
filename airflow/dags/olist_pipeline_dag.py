@@ -10,7 +10,6 @@ Alerting     : Slack webhook on success + failure
 from airflow import DAG
 from airflow.operators.python import PythonOperator
 from airflow.operators.bash import BashOperator
-from airflow.providers.slack.operators.slack_webhook import SlackWebhookOperator
 from datetime import datetime, timedelta
 
 default_args = {
@@ -21,27 +20,27 @@ default_args = {
     'retry_delay': timedelta(minutes=5),
 }
 
-def slack_success(context):
-    SlackWebhookOperator(
-        task_id='slack_success',
-        slack_webhook_conn_id='slack_webhook',
-        message=f"✅ *olist-pipeline* — Success | {context['ds']} | All tasks green",
-    ).execute(context)
+def pipeline_success(context):
+    """Log success message"""
+    print("=" * 80)
+    print(f"✅ olist-pipeline SUCCESS — {context['ds']}")
+    print("All tasks completed successfully")
+    print("=" * 80)
 
-def slack_failure(context):
-    SlackWebhookOperator(
-        task_id='slack_failure',
-        slack_webhook_conn_id='slack_webhook',
-        message=f"❌ *olist-pipeline* — FAILED: {context['task_instance'].task_id} | {context['ds']}",
-    ).execute(context)
+def pipeline_failure(context):
+    """Log failure message"""
+    print("=" * 80)
+    print(f"❌ olist-pipeline FAILED — {context['ds']}")
+    print(f"Failed task: {context['task_instance'].task_id}")
+    print("=" * 80)
 
 with DAG(
     dag_id='olist_ecommerce_pipeline',
     default_args=default_args,
     schedule_interval='@daily',
     catchup=False,
-    on_success_callback=slack_success,
-    on_failure_callback=slack_failure,
+    on_success_callback=pipeline_success,
+    on_failure_callback=pipeline_failure,
     tags=['ecommerce', 'kimball', 'olist', 'portfolio'],
 ) as dag:
 

@@ -1,0 +1,77 @@
+version: 2
+
+sources:
+  - name: silver
+    description: "Silver layer Delta Lake tables (via Snowflake external stage)"
+    database: olist_ecommerce
+    schema: silver_external
+    tables:
+      - name: orders
+        description: "Silver orders — cleansed with derived columns"
+      - name: order_items
+        description: "Silver order items — line item level"
+      - name: payments
+        description: "Silver payments — payment installments"
+      - name: customers
+        description: "Silver customers — SCD Type 2"
+      - name: sellers
+        description: "Silver sellers — SCD Type 2"
+      - name: products
+        description: "Silver products — SCD Type 1"
+
+models:
+  - name: stg_orders
+    description: "Staging view for orders"
+    columns:
+      - name: order_id
+        description: "Primary key"
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_order_items
+    description: "Staging view for order items"
+    columns:
+      - name: order_id
+        tests:
+          - not_null
+      - name: order_item_id
+        tests:
+          - not_null
+
+  - name: stg_payments
+    description: "Staging view for payments"
+    columns:
+      - name: order_id
+        tests:
+          - not_null
+      - name: payment_sequential
+        tests:
+          - not_null
+
+  - name: stg_customers
+    description: "Staging view for customers (SCD Type 2)"
+    columns:
+      - name: customer_key
+        description: "Surrogate primary key"
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_sellers
+    description: "Staging view for sellers (SCD Type 2)"
+    columns:
+      - name: seller_key
+        description: "Surrogate primary key"
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_products
+    description: "Staging view for products (SCD Type 1)"
+    columns:
+      - name: product_key
+        description: "Surrogate primary key"
+        tests:
+          - unique
+          - not_null

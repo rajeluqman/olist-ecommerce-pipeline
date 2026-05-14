@@ -1,0 +1,112 @@
+{
+  "data_asset_type": "Dataset",
+  "expectation_suite_name": "gold_suite",
+  "expectations": [
+    {
+      "expectation_type": "expect_table_row_count_to_be_between",
+      "kwargs": {
+        "min_value": 1,
+        "max_value": null
+      },
+      "meta": {
+        "notes": "Gold tables must have at least 1 row"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_unique",
+      "kwargs": {
+        "column": "order_id"
+      },
+      "meta": {
+        "notes": "fact_orders primary key uniqueness",
+        "applies_to": ["fact_orders"]
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_unique",
+      "kwargs": {
+        "column": "customer_key"
+      },
+      "meta": {
+        "notes": "dim_customers primary key uniqueness",
+        "applies_to": ["dim_customers"]
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_unique",
+      "kwargs": {
+        "column": "seller_key"
+      },
+      "meta": {
+        "notes": "dim_sellers primary key uniqueness",
+        "applies_to": ["dim_sellers"]
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_unique",
+      "kwargs": {
+        "column": "product_key"
+      },
+      "meta": {
+        "notes": "dim_products primary key uniqueness",
+        "applies_to": ["dim_products"]
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_unique",
+      "kwargs": {
+        "column": "date_key"
+      },
+      "meta": {
+        "notes": "dim_date primary key uniqueness",
+        "applies_to": ["dim_date"]
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "customer_key"
+      },
+      "meta": {
+        "notes": "Foreign key to dim_customers cannot be NULL",
+        "applies_to": ["fact_orders"]
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "product_key"
+      },
+      "meta": {
+        "notes": "Foreign key to dim_products cannot be NULL",
+        "applies_to": ["fact_order_items"]
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "seller_key"
+      },
+      "meta": {
+        "notes": "Foreign key to dim_sellers cannot be NULL",
+        "applies_to": ["fact_order_items"]
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_in_set",
+      "kwargs": {
+        "column": "order_status",
+        "value_set": ["delivered", "shipped", "processing", "canceled", "invoiced", "unavailable", "approved", "created"]
+      },
+      "meta": {
+        "notes": "Order status must be valid enum",
+        "applies_to": ["fact_orders"]
+      }
+    }
+  ],
+  "ge_cloud_id": null,
+  "meta": {
+    "great_expectations_version": "0.15.0",
+    "description": "Gold layer validation suite — aggregate-level checks + FK validation per PIPELINE_SPEC"
+  }
+}

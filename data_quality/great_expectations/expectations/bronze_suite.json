@@ -1,0 +1,94 @@
+{
+  "data_asset_type": "Dataset",
+  "expectation_suite_name": "bronze_suite",
+  "expectations": [
+    {
+      "expectation_type": "expect_table_row_count_to_be_between",
+      "kwargs": {
+        "min_value": 1,
+        "max_value": null
+      },
+      "meta": {
+        "notes": "Bronze tables must have at least 1 row"
+      }
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {
+        "column": "ingestion_timestamp"
+      },
+      "meta": {
+        "notes": "Metadata column — ingestion timestamp required"
+      }
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {
+        "column": "source_system"
+      },
+      "meta": {
+        "notes": "Metadata column — source system required"
+      }
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {
+        "column": "batch_id"
+      },
+      "meta": {
+        "notes": "Metadata column — batch_id required"
+      }
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {
+        "column": "source_file_name"
+      },
+      "meta": {
+        "notes": "Metadata column — source file name required"
+      }
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {
+        "column": "row_hash"
+      },
+      "meta": {
+        "notes": "Metadata column — row hash for deduplication"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "ingestion_timestamp"
+      },
+      "meta": {
+        "notes": "Ingestion timestamp cannot be NULL"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "batch_id"
+      },
+      "meta": {
+        "notes": "Batch ID cannot be NULL"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_match_regex",
+      "kwargs": {
+        "column": "batch_id",
+        "regex": "^\\d{8}_\\d{6}$"
+      },
+      "meta": {
+        "notes": "Batch ID format: YYYYMMDD_HHMMSS"
+      }
+    }
+  ],
+  "ge_cloud_id": null,
+  "meta": {
+    "great_expectations_version": "0.15.0",
+    "description": "Bronze layer validation suite — file-level + schema-level checks per PIPELINE_SPEC"
+  }
+}
