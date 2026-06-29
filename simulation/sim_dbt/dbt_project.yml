@@ -1,0 +1,12 @@
+name: 'sim_olist'
+version: '1.0.0'
+config-version: 2
+
+profile: 'sim'
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+
+models:
+  sim_olist:
+    +schema: OLIST_ECOMMERCE_SIM
