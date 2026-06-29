@@ -6,6 +6,40 @@ Built as a retail data engineering portfolio project demonstrating **Kimball Sta
 
 ---
 
+## Why This Pipeline Exists (Purpose)
+
+A production-grade DE portfolio pipeline that turns the Olist Brazilian e-commerce dataset
+(100k+ orders across 9 source tables) into a **governed Order-to-Cash star schema** an analytics
+team could query.
+
+- **Who consumes it:** a (simulated) **retail ops & finance / commercial analytics** team, via
+  the Power BI layer over the Gold star schema — not the raw Kaggle CSVs.
+- **What decision it supports:** **Days Sales Outstanding (DSO)** cash-flow monitoring, order
+  fulfilment / on-time-delivery rates, seller GMV performance, and customer-LTV / retention.
+- **Why it's built this way:** medallion layering on ADLS Gen2 + Databricks, Kimball star with
+  SCD2 customer/seller history (ADR-002) and Slack alerting (ADR-003).
+
+---
+
+## Results & Evidence
+
+> ⚠️ **Run-evidence not yet captured (placeholder — to be filled after a verified end-to-end run).**
+> Transform/dbt/DQ code exists and is wired up, but this repo does not currently contain captured
+> run-outputs (final fact/dim row counts, DSO/fulfilment KPI values, BI screenshots). No metrics
+> are fabricated here — this section will be populated only from a real, reproducible run.
+
+What **is** verifiable today (code-existence + reconciled claims):
+
+- **Scope:** Olist Brazilian e-commerce — 100k+ orders across 9 source tables.
+- **Model:** Kimball star — 3 facts + 4 dims, grains documented above and in `docs/DATA_MODEL.md`.
+- **Serving:** Power BI over Gold; SCD2 customer/seller dimensions for regional/journey analysis.
+
+**Honesty note for reviewers:** the resume's "Azure Data Factory (ADF)" claim is **not**
+supported — ingestion is **Databricks COPY INTO + Kaggle CLI** (0 grep hits on "data factory").
+Full reconciliation: [`INTERVIEW_GUIDE.md`](INTERVIEW_GUIDE.md).
+
+---
+
 ## Problem Statement
 
 | Problem | Solution |

@@ -11,6 +11,17 @@ customers/sellers, SCD1 products) → Parquet export → Snowflake external stag
 (Kimball star: 3 facts + 4 dims) → Power BI. Orchestrated by Apache Airflow; quality-gated by
 Great Expectations.
 
+## Why it exists & what it answers
+**Purpose:** turn 100k+ Olist orders into a governed Order-to-Cash star schema for a (simulated)
+**retail ops & finance** team (consumes Power BI, not raw CSVs). **Business questions:**
+(1) Days Sales Outstanding for cash flow, (2) order fulfilment / on-time-delivery rate,
+(3) seller GMV performance, (4) customer LTV / retention.
+
+**What's proven vs not:** model + transform code exists and is wired up; **run-evidence (KPI
+values, row counts, BI screenshots) not yet captured** — no metrics fabricated (see README
+"Results & Evidence"). Resume "ADF" claim is **unsupported** (real: Databricks COPY INTO +
+Kaggle CLI) — see INTERVIEW_GUIDE.md.
+
 ## Reading order
 1. **README** — problem statement, data model, stack at a glance.
 2. **AI Context (CLAUDE.md)** — governance framework, stop-gate, anti-shortcut protocol.
