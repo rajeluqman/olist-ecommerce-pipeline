@@ -39,12 +39,12 @@ Built as a retail data engineering portfolio project demonstrating **Kimball Sta
 | Ingestion | Python (Kaggle CLI) | CSV → ADLS Gen2 → Delta Lake |
 | Storage | Azure ADLS Gen2 | Free tier 5GB — landing + Bronze |
 | Bronze | Delta Lake (Databricks Unity Catalog) | ACID, time travel, 9 raw tables + metadata |
-| Silver | Databricks SQL Warehouse (Serverless) | SQL transforms + SCD Type 2 for dimensions |
+| Silver | Delta Lake on ADLS Gen2 | PySpark (DataFrame API + Window functions), local or Databricks Serverless — type casting, SCD Type 2 (customers/sellers) + SCD Type 1 (products) |
 | Bridge | Parquet export (ADLS Gen2) | Delta Lake → Parquet → Snowflake external stage |
 | Gold | dbt Core + Snowflake | staging → intermediate → marts (3 facts + 4 dimensions) |
 | Orchestration | Apache Airflow standalone | localhost:8080, @daily schedule |
 | Quality | Great Expectations | Bronze 9 checks, Silver 12 checks |
-| Alerting | Print-based callbacks | Pipeline pass/fail (Slack integration pending) |
+| Alerting | Slack webhook (`on_success_callback`/`on_failure_callback`) | Pipeline pass/fail — backfilled per ADR-003, was print-only originally |
 | BI | Power BI | Gold consumer |
 
 ---
@@ -57,7 +57,7 @@ Olist CSVs (9 files, 126MB)
 Azure ADLS Gen2 Landing Zone (staging container)
     ↓ Databricks COPY INTO
 Bronze — olist_pipeline.bronze.* (9 Delta tables, Unity Catalog)
-    ↓ Databricks SQL Warehouse — SQL CTAS + window functions
+    ↓ PySpark (silver/transform_silver.py — DataFrame API + Window functions, local or Databricks)
 Silver — olist_pipeline.silver.orders
        — olist_pipeline.silver.customers (SCD Type 2, 100k rows)
        — olist_pipeline.silver.sellers (SCD Type 2, 3k rows)

@@ -248,9 +248,17 @@ gold/
 
 | Layer | Storage | Processing | Quality | Orchestration |
 |-------|---------|------------|---------|---------------|
-| Bronze | ADLS Gen2 Delta Lake | Python (kaggle API) | GX file validation | Airflow DAG |
-| Silver | ADLS Gen2 Delta Lake | PySpark (Databricks SQL Warehouse) | GX suite + PySpark assertions | Airflow DAG |
-| Gold | Snowflake | dbt Core | dbt tests + GX suite | Airflow DAG |
+| Bronze | ADLS Gen2 Delta Lake | Python (kaggle API) + PySpark (Databricks COPY INTO, `bronze/ingest_to_delta.py`) | GX file validation | Airflow DAG (stub task — see note below) |
+| Silver | ADLS Gen2 Delta Lake | PySpark (DataFrame API + Window functions), local or Databricks (`silver/transform_silver.py`) | GX suite + PySpark assertions | Airflow DAG (stub task — see note below) |
+| Gold | Snowflake | dbt Core | dbt tests + GX suite | Airflow DAG (real — `dbt run`/`dbt test`) |
+
+> **Note on Bronze/Silver "Airflow DAG" orchestration:** the DAG's `bronze_ingest`/
+> `silver_transform`/`silver_dq_check` tasks (`bronze/bronze_pipeline.py`,
+> `silver/silver_pipeline.py`, `data_quality/run_silver_validation.py`) are print-stub
+> wrappers by design ("Demo/Portfolio: Validates configuration and reports success") — the
+> real Bronze/Silver execution ran once, manually, via `databricks_notebooks/
+> 01_bronze_ingestion.py` / `02_silver_transformation.py` during Phase 4b. Only the Gold dbt
+> tasks execute real work on every scheduled run. See `CLAUDE.md` + `INTERVIEW_GUIDE.md`.
 
 ---
 

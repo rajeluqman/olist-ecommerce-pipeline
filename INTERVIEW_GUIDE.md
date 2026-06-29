@@ -17,7 +17,7 @@
 | 6 | Great Expectations data quality gates | ✅ Confirmed | `data_quality/run_bronze_validation.py` (9 checks per CLAUDE.md stack table), `data_quality/run_silver_suite.py`/`run_silver_validation.py` (12 checks) — real `great_expectations` `BatchRequest` usage, not stubs |
 | 7 | dbt Core Gold layer, staging → intermediate → marts | ✅ Confirmed | `gold/dbt_models/models/{staging,intermediate,marts}/` — 6 staging + 2 intermediate (SCD2) + 7 mart models |
 | 8 | Snowflake external stage serving Gold | ✅ Confirmed | `gold/dbt_models/profiles.yml` (adapter `type: snowflake`), `scripts/snowflake_setup*.sql`, `scripts/snowflake_load_*.sql` |
-| 9 | Apache Airflow orchestration | ✅ Confirmed | `airflow/dags/olist_pipeline_dag.py` — 1 chained DAG (bronze → silver → silver_dq → gold_dbt_run → gold_dbt_test), `@daily` |
+| 9 | Apache Airflow orchestration | ⚠️ Confirmed with a major nuance (found 2026-06-29) | `airflow/dags/olist_pipeline_dag.py` — 1 chained DAG (bronze → silver → silver_dq → gold_dbt_run → gold_dbt_test), `@daily`, IS real and DOES run. But 3 of its 5 tasks (`bronze_ingest`, `silver_transform`, `silver_dq_check`) call `bronze/bronze_pipeline.py`, `silver/silver_pipeline.py`, `data_quality/run_silver_validation.py` — each is an explicit print-stub ("Demo/Portfolio: Validates configuration and reports success" / "Skipping actual validation — Silver tables in Databricks (cloud)"), not a live Databricks REST API trigger. Only `gold_dbt_run`/`gold_dbt_test` execute real work (`dbt run`/`dbt test` against Snowflake) on every scheduled run. The real Bronze/Silver execution happened ONCE, manually, via `databricks_notebooks/01_bronze_ingestion.py`/`02_silver_transformation.py` during Phase 4b. **Action: do not claim "fully automated Bronze→Gold pipeline" — say "Airflow orchestrates Gold dbt build automatically; Bronze/Silver were run once via Databricks notebooks, with Airflow stub tasks documenting that production flow for the demo."** |
 | 10 | Slack alerting on pipeline failure | ✅ Confirmed (this retrofit) | `airflow/dags/olist_pipeline_dag.py` `_notify_slack_failure`, wired as `on_failure_callback` in `default_args` — graceful no-op if `SLACK_WEBHOOK_URL` unset (per ADR-003). **Prior to this retrofit this was print-only** — be ready to explain that the dependency (`apache-airflow-providers-slack` in `requirements.txt`) existed before the wiring did. |
 | 11 | Power BI as the BI/serving consumer | ✅ Confirmed | `docs/ARCHITECTURE.md` "Serving Layer" + `docs/screenshots/` (no Power BI artifact committed, dashboard is external to the repo — expected, BI tools aren't typically version-controlled) |
 
@@ -27,8 +27,17 @@
    `tests/doc_reference_contract.py` C2).
 2. `docs/PIPELINE_SPEC.md:115` referenced `tests/great_expectations/bronze_suite.json` — the
    real path is `data_quality/great_expectations/expectations/bronze_suite.json`. Fixed.
+3. **(found 2026-06-29, owner audit ahead of a Microsoft Fabric migration)** `README.md`'s
+   Stack table + architecture diagram claimed "Silver | Databricks SQL Warehouse (Serverless)
+   | SQL transforms + SCD Type 2" / "Databricks SQL Warehouse — SQL CTAS + window functions".
+   The real `silver/transform_silver.py` is plain PySpark DataFrame API (no SQL CTAS anywhere
+   in the file). Fixed in `README.md`, `CLAUDE.md`, `docs/ARCHITECTURE.md`.
+4. **(found 2026-06-29, same audit)** The Airflow DAG's Bronze/Silver "automation" is
+   print-stub theater, not live orchestration — see row 9 above. This was undocumented
+   anywhere prior to this audit; now flagged in `CLAUDE.md` (the "Automation gap" callout)
+   and `docs/ARCHITECTURE.md`.
 
-Both logged in `PROJECT_STATUS.md` "Doc gaps found" / `DECISION_LOG.md`.
+All 4 logged in `PROJECT_STATUS.md` "Doc gaps found" / `DECISION_LOG.md`.
 
 ## Interview Q&A drills (answer from the artifact, not memory)
 1. **"Walk me through your SCD2 implementation."** → `silver/transform_silver.py:233`
@@ -48,7 +57,10 @@ Both logged in `PROJECT_STATUS.md` "Doc gaps found" / `DECISION_LOG.md`.
    `docs/ARCHITECTURE.md`'s "#olist-pipeline-alerts" framing).
 5. **"Is the ADF claim on your resume accurate?"** → No — be upfront that it's not (see row 1
    above); the actual ingestion path is the Kaggle Competition API + Databricks COPY INTO.
-   This is the single resume↔repo mismatch supplied for this retrofit; no other resume bullets
-   were available to reconcile beyond what's inferable from `docs/ARCHITECTURE.md`'s own
-   "Resume Alignment" framing (line 14) and the README's own claims, both of which check out
-   against the code (rows 2–11 above).
+6. **"Walk me through what actually runs when your Airflow DAG fires."** → Be precise:
+   `gold_dbt_run`/`gold_dbt_test` genuinely execute `dbt run`/`dbt test` against Snowflake
+   every time. `bronze_ingest`/`silver_transform`/`silver_dq_check` are stub tasks that print a
+   summary of what Phase 4b's manual Databricks-notebook run already did — they don't re-run
+   Bronze/Silver. This is an honest "portfolio demo of the orchestration shape" pattern, not a
+   defect to hide; explain it as a deliberate scope choice (re-running the full Databricks
+   ingest/transform job on every `@daily` tick wasn't the point of the demo), not as "I didn't know."

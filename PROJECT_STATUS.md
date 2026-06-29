@@ -56,6 +56,20 @@ resume claims beyond the one ADF mismatch already supplied.
    integration pending") despite `apache-airflow-providers-slack==8.0.0` already being in
    `requirements.txt` unused. Backfilled per ADR-003, on `on_failure_callback` only (failure
    channel, not success — see ADR-003 rationale).
+5. **(2026-06-29, owner audit ahead of a Microsoft Fabric migration, missed in the 2026-06-28
+   pass)** `README.md`/`CLAUDE.md`/`docs/ARCHITECTURE.md` overstated Silver as "Databricks SQL
+   Warehouse (Serverless) — SQL CTAS + window functions". The real `silver/transform_silver.py`
+   is plain PySpark DataFrame API (zero SQL CTAS in the file). **Fixed** in all 3 docs.
+6. **(2026-06-29, same audit)** The Airflow DAG's `bronze_ingest`/`silver_transform`/
+   `silver_dq_check` tasks (`bronze/bronze_pipeline.py`, `silver/silver_pipeline.py`,
+   `data_quality/run_silver_validation.py`) are explicit print-stub wrappers ("Demo/Portfolio:
+   Validates configuration and reports success" / "Skipping actual validation — Silver tables
+   in Databricks (cloud)") — not live Databricks orchestration. Only `gold_dbt_run`/
+   `gold_dbt_test` execute real work per scheduled run; the real Bronze/Silver execution
+   happened once, manually, via the Databricks notebooks during Phase 4b. This was
+   undocumented anywhere before this audit. **Documented** (not a code change — the stub is
+   the repo's own intentional demo design) in `CLAUDE.md`'s "Automation gap" callout,
+   `docs/ARCHITECTURE.md`, and `INTERVIEW_GUIDE.md` row 9 + drill 6.
 
 ## Token discipline note
 This repo's stack (Databricks Bronze/Silver, dbt/Snowflake Gold) differs from home-credit's
