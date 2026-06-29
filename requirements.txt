@@ -33,3 +33,7 @@ pytest-cov==4.1.0
 # Utils
 PyYAML==6.0.1
 kaggle==1.6.14
+
+# Confluence sync (scripts/sync_docs_to_confluence.py — manual run only)
+markdown==3.5.2
+requests==2.31.0

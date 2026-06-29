@@ -1,11 +1,11 @@
 # Internal AI / Workflow Docs
-CLAUDE.md
-.claude/
+# NOTE (governance retrofit, 2026-06-29): CLAUDE.md, .claude/, PROJECT_STATUS.md, COST_LOG.md,
+# DECISION_LOG.md and INTERVIEW_GUIDE.md are now INTENTIONALLY COMMITTED — this is a
+# standalone, self-contained portfolio repo by design (same policy as the home-credit-pipeline
+# and creative_intelligence_lab retrofits). Only HOW_IT_WORKS.txt / docs/JOURNEY_LOG.md /
+# docs/DEBATE_LOG_phase_*.md / sign-offs/ remain ephemeral working logs, excluded below.
 HOW_IT_WORKS.txt
-PROJECT_STATUS.md
-COST_LOG.md
 docs/JOURNEY_LOG.md
-docs/INTERVIEW_GUIDE.md
 docs/DEBATE_LOG_phase_*.md
 sign-offs/
 

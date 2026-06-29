@@ -1,0 +1,65 @@
+name: CI
+
+# static-gates: $0, no cloud, no secrets, runs on every PR + push. Proves: scripts compile,
+# lint clean, unit tests pass, the 3 governance contracts hold, repo-map index is fresh, GX
+# JSON is valid. Does NOT run a real Databricks COPY INTO or a real Snowflake dbt build —
+# those need Azure/Databricks/Snowflake credentials this repo's CI does not have. Pattern
+# ported from creative_intelligence_lab / home-credit-pipeline's CI of the same shape.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  static-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install tooling
+        run: |
+          python -m pip install --upgrade pip
+          pip install ruff pytest pandas great-expectations
+
+      - name: Lint (ruff)
+        run: ruff check bronze/ silver/ databricks_notebooks/ data_quality/ scripts/ tests/ .claude/hooks/ simulation/
+
+      - name: Compile Python
+        run: |
+          shopt -s nullglob
+          for f in bronze/*.py silver/*.py databricks_notebooks/*.py data_quality/*.py scripts/*.py tests/*.py tests/unit/*.py .claude/hooks/*.py simulation/*.py simulation/faults/*.py; do
+            python -m py_compile "$f"
+          done
+
+      - name: Unit tests (bronze ingest + silver transform)
+        run: pytest tests/unit/ -v
+
+      - name: Identity contract (customer_key/seller_key SCD2 — ADR-002)
+        run: python tests/identity_contract.py
+
+      - name: Boundary contract (Databricks-only Bronze/Silver Spark, Snowflake-locked Gold)
+        run: python tests/boundary_contract.py
+
+      - name: Doc-reference contract (no model/path drift)
+        run: python tests/doc_reference_contract.py
+
+      - name: Repo-map freshness (navigation index matches ground truth)
+        run: python scripts/gen_repo_map.py --check
+
+      - name: Simulation isolation contract (sim lab cannot touch real pipeline)
+        run: python simulation/check_isolation.py
+
+      - name: Validate Great Expectations config
+        run: python -c "import yaml; yaml.safe_load(open('data_quality/great_expectations/great_expectations.yml'))"
+
+      - name: Guard — no secrets / .env committed
+        run: |
+          if git ls-files | grep -E '(^|/)\.env$'; then
+            echo "::error::.env must not be committed"; exit 1
+          fi
+          echo "no .env tracked - ok"

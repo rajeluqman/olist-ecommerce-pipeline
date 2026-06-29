@@ -112,7 +112,7 @@ bronze_orders_schema = StructType([
 
 ### Data Quality — Bronze
 
-**Great Expectations Suite**: `tests/great_expectations/bronze_suite.json`
+**Great Expectations Suite**: `data_quality/great_expectations/expectations/bronze_suite.json`
 
 **Validations**:
 1. **File-level**:

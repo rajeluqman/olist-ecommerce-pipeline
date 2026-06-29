@@ -61,7 +61,7 @@
 │              - fact_order_items (grain: 1 line item)                │
 │              - fact_payments (grain: 1 installment)                 │
 │  Quality   : dbt tests (unique, not_null, relationships)            │
-│  Script    : gold/models/ (dbt models)                              │
+│  Script    : gold/dbt_models/ (dbt models)                          │
 └────────────────────────────┬────────────────────────────────────────┘
                              │
                              ▼
@@ -188,7 +188,7 @@
 | Storage | Snowflake (DEV / STAGING / PROD schemas) |
 | Paradigm | Kimball — Star Schema (3 facts, 4 dimensions) |
 | SCD | dim_customers (Type 2), dim_sellers (Type 2), dim_products (Type 1), dim_date (Static) |
-| Script | `gold/models/` (dbt project) |
+| Script | `gold/dbt_models/` (dbt project) |
 
 **Gold schemas** (Snowflake):
 - `dev`: `olist_ecommerce.DEV`
